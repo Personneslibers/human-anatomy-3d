@@ -385,7 +385,7 @@ v4.9 的 49 项 + 剖切 folder 存在 / 指令剖切生效（`__body.clipActive
 ### 界面质感重做（参考 Complete Anatomy / BioDigital 面板语言）
 
 - **设计令牌**：炭黑玻璃（blur 18px + saturate 150%）＋单色医用青绿 `#3fd6c0`＋发丝边框＋内高光＋分层投影；数字一律等宽 tabular-nums。
-- **顶栏产品化**：品牌 SVG 标记＋版本芯片＋示意徽章；右侧实时 HUD（FPS / 三角面 / 激活层数 / 测量模式），500ms 刷新，FPS 由页内 rAF 计数。
+- **顶栏产品化**：品牌 SVG 标记＋版本芯片＋示意徽章；右侧实时 HUD（FPS / 三角面 / 激活层数 / 测量模式），500ms 刷新，FPS 由页内 rAF 计数（<10 时保留一位小数，软件渲染下不假报 0 或 60）。
 - **左侧控制台栈**：操作按钮与结构识别/搜索合并为玻璃卡片栈；按钮带状态点与 hover 辉光，主按钮青绿渐变。
 - **lil-gui 换肤（DOM 契约不变）**：分组标题改 chevron 树＋左侧青绿导条；布尔改 ON/OFF 拨动开关；数值滑条改细轨＋发光填充＋mono 读数；下拉改玻璃芯片＋自定义 chevron；功能按钮改 ghost row；只读项（BMI）改虚线芯片；测量用法改内嵌说明卡。
 - **指令 deck**：玻璃圆角容器＋星形图标＋focus 光环；示例 popover 右对齐。
@@ -399,9 +399,15 @@ v4.9 的 49 项 + 剖切 folder 存在 / 指令剖切生效（`__body.clipActive
 - 移除非法 workflow 键 `administration`（GitHub 判 Invalid workflow file 的根因）。
 - Pages 未开站时 `configure-pages` / `deploy` 容错跳过（`continue-on-error`），构建流水线常绿；仓库所有者在 Settings→Pages 选 Source=GitHub Actions 后，下一次 push 自动真实部署。
 
+### 回归测量块修正（v6.1）
+
+- 肌群过滤块截图后**恢复下肢开关**：此前未恢复，导致后续测量块拾取点落在隐藏肌肉的大腿上而空命中（v6.0 曾"通过"系相机飞行中途拾取点偏近的偶合）。
+- 测量块先等相机复位飞行收敛（2.6s）再拾取：软件渲染低帧率下 1.2s 仍在飞行中，拾取点漂移导致读数不稳。
+- 两点距离合理窗由 20–400mm 放宽到 20–900mm：默认机位躯干→大腿拾取点直线距离约 550mm 属正常几何（sanity 界，非临床口径）。
+
 ### Changelog 追加
 
-- v6.1：产品级控制台 UI（玻璃拟态/开关/滑条/HUD/品牌加载页/纸白适配）、顶栏实时 HUD、CI 非法权限键移除与 Pages 容错部署。
+- v6.1：产品级控制台 UI（玻璃拟态/开关/滑条/HUD/品牌加载页/纸白适配）、顶栏实时 HUD、CI 非法权限键移除与 Pages 容错部署、回归测量块拾取卫生修正。
 
 ## v6.0：测量工具 + GitHub Pages 公网发布
 
