@@ -130,6 +130,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   });
   await sleep(1200);
   await page.screenshot({ path: path.join(OUT, '验证6_肌群过滤.png') });
+  // 恢复下肢肌群：后续测量/识别块依赖下肢可见（v6.1 修正：此前未恢复导致拾取空命中）
+  await page.evaluate(() => {
+    const c = [...document.querySelectorAll('.lil-gui .controller.boolean')].find((el) => el.querySelector('.name')?.textContent.trim() === '下肢');
+    if (c) c.querySelector('input').click();
+  });
+  await sleep(900);
 
   // 7 v4.3：器官层 / 年龄变量 / SSAO 画质
   results['器官层默认开'] = (await guiBool('器官层')) === true;
@@ -319,24 +325,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 13 v6.0：测量工具（距离 mm / 角度 ° / 清除）
   results['测量folder存在'] = await page.evaluate(() => [...document.querySelectorAll('.lil-gui .title')].some((t) => t.textContent.includes('测量工具')));
   await page.evaluate(() => window.__scene?.resetView());
-  await sleep(1200);
+  await sleep(2600); // 等复位飞行收敛（软件渲染低帧率下 1.2s 仍在飞行中，拾取点会漂）
   await send('测量距离');
   results['指令测量模式'] = await page.evaluate(() => window.__measure?.mode === 'distance');
   await page.mouse.click(800, 430);
-  await sleep(400);
+  await sleep(1200);
   await page.mouse.click(800, 560);
-  await sleep(600);
+  await sleep(1800);
   results['两点距离毫米'] = await page.evaluate(() => {
     const m = (document.getElementById('explain-list')?.textContent || '').match(/两点距离 (\d+(?:\.\d+)?) mm/);
-    return m && +m[1] > 20 && +m[1] < 400 ? +m[1] : false;
+    // 合理窗 20–900mm：躯干→大腿拾取点直线距离约 550mm 属正常（ sanity 界，非临床口径）
+    return m && +m[1] > 20 && +m[1] < 900 ? +m[1] : false;
   });
   await send('测量角度');
   await page.mouse.click(800, 300);
-  await sleep(300);
+  await sleep(900);
   await page.mouse.click(820, 420);
-  await sleep(300);
+  await sleep(900);
   await page.mouse.click(800, 540);
-  await sleep(600);
+  await sleep(1800);
   results['三点角度度数'] = await page.evaluate(() => {
     const m = (document.getElementById('explain-list')?.textContent || '').match(/三点夹角 (\d+(?:\.\d+)?)°/);
     return m && +m[1] > 5 && +m[1] < 180 ? +m[1] : false;
