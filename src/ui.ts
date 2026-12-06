@@ -336,7 +336,8 @@ export class UI {
     const now = performance.now();
     const dt = now - this.hudLast;
     if (dt > 0) {
-      fpsEl.textContent = String(Math.round((this.hudFrames * 1000) / dt));
+      const fps = (this.hudFrames * 1000) / dt;
+      fpsEl.textContent = fps < 10 ? fps.toFixed(1) : String(Math.round(fps));
       this.hudFrames = 0;
       this.hudLast = now;
     }
