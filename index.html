@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D 参数化人体结构演示器</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D 视口 -->
+      <div id="viewport"></div>
+
+      <!-- 顶部标题栏 -->
+      <header id="topbar">
+        <div class="title-row">
+          <h1>3D 参数化人体结构演示器</h1>
+          <span class="badge">示意模型 · 非医学诊断</span>
+        </div>
+        <div id="stats">BMI -- · 脂肪 -- kg</div>
+      </header>
+
+      <!-- 操作按钮 -->
+      <div id="actions">
+        <button id="btn-baseline" class="btn primary">保存当前为基准</button>
+        <button id="btn-clear" class="btn" disabled>清除基准</button>
+        <button id="btn-export" class="btn">截图导出</button>
+        <button id="btn-reset" class="btn">重置参数</button>
+      </div>
+
+      <!-- 变化解释区 -->
+      <aside id="explain">
+        <h2>变化解释</h2>
+        <ul id="explain-list">
+          <li class="muted">拖动右侧滑块，或在下方输入自然语言指令，这里会解释身体发生了什么变化。</li>
+        </ul>
+      </aside>
+
+      <!-- 点击识别面板（v5.0 内含结构搜索框） -->
+      <aside id="structure">
+        <h2>结构识别 / 搜索</h2>
+        <input id="search-input" type="text" placeholder="中文名直达：肋间淋巴结 / 肱二头肌…" />
+        <div id="search-list"></div>
+        <div id="struct-zh">点击模型任意肌肉或骨骼</div>
+        <div id="struct-en"></div>
+        <div id="struct-kind"></div>
+        <div id="struct-actions" hidden>
+          <button id="btn-isolate" class="btn primary">单独查看</button>
+          <button id="btn-restore" class="btn" hidden>返回全身</button>
+          <button id="btn-export-part" class="btn">导出该结构 GLB</button>
+        </div>
+      </aside>
+
+      <!-- 数据来源署名（CC BY-SA 要求） -->
+      <footer id="credits">
+        解剖数据：BodyParts3D © DBCLS（CC BY-SA 2.1 JP）· Z-Anatomy（CC BY-SA 4.0）·
+        glTF 转换：BodyExplorer / PLNESYMO（含 AnatomyTOOL 下肢神经）· 本演示为教学展示级示意模型，非医学诊断
+      </footer>
+
+      <!-- 自然语言指令栏 -->
+      <footer id="cmdbar">
+        <details id="cmd-help">
+          <summary>指令示例</summary>
+          <ul>
+            <li>把体脂率提高8%，肌肉量不变，脂肪优先堆腹部，看侧面</li>
+            <li>体重增加10公斤，肌肉量提高15，肩宽加宽4</li>
+            <li>只看骨架 / 隐藏皮肤 / 显示脂肪 / 关闭标注</li>
+            <li>抬手 / 站立 / 腿变长一点 / 手臂加长</li>
+            <li>矢状剖切 / 横断剖切 40% / 冠状剖切 反向 / 关闭剖切</li>
+          </ul>
+        </details>
+        <div class="cmd-row">
+          <input
+            id="cmd-input"
+            type="text"
+            placeholder="输入指令，例如：把体脂率提高8%，肌肉量不变，脂肪优先堆腹部，看侧面"
+          />
+          <button id="cmd-apply" class="btn primary">应用指令</button>
+        </div>
+      </footer>
+
+      <!-- 加载提示 -->
+      <div id="loading">
+        <div class="spin"></div>
+        <p id="loading-text">正在加载真实解剖网格（约 46 MB，首次稍慢）…</p>
+      </div>
+
+      <!-- 初始化失败提示 -->
+      <div id="fatal" hidden>
+        <p>场景初始化失败：当前浏览器可能不支持 WebGL。</p>
+        <p id="fatal-msg"></p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
