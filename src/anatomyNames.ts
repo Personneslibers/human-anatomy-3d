@@ -21,7 +21,7 @@ const MUSCLE_BASE: Record<string, string> = {
   'brachioradialis': '肱桡肌',
   'calcaneal tendon': '跟腱',
   'coccygeus': '尾骨肌',
-  'coracobrachialis': '喙肌',
+  'coracobrachialis': '喙肱肌',
   'corrugator supercilii': '皱眉肌',
   'cricothyroid': '环甲肌',
   'deep part of masseter': '咬肌深部',
