@@ -91,8 +91,8 @@ export class UI {
     this.params = params;
     this.events = events;
 
-    // ---------- lil-gui 参数面板 ----------
-    this.gui = new GUI({ title: '参数面板（真实网格）' });
+    // ---------- lil-gui 参数面板（v6.1 产品级换肤，DOM 契约不变） ----------
+    this.gui = new GUI({ title: '参数控制台' });
 
     const fBasic = this.gui.addFolder('基础');
     this.addNumeric(fBasic, 'height');
@@ -131,7 +131,10 @@ export class UI {
       const c = fLayers
         .add(this.params.layers, key)
         .name(LAYER_LABELS[key])
-        .onChange(() => this.events.onParamEvent('instant'));
+        .onChange(() => {
+          this.events.onParamEvent('instant');
+          this.refreshHud();
+        });
       this.controllers.push(c);
     }
 
@@ -245,12 +248,15 @@ export class UI {
     this.measureCtrl = fMeas
       .add(this.measureProxy, 'mode', { '关闭': 'off', '两点距离 mm': 'distance', '三点角度 °': 'angle' })
       .name('测量模式')
-      .onChange((v: 'off' | 'distance' | 'angle') => this.events.onMeasureMode(v));
+      .onChange((v: 'off' | 'distance' | 'angle') => {
+        this.events.onMeasureMode(v);
+        this.refreshHud();
+      });
     fMeas.add({ clear: () => this.events.onMeasureClear() }, 'clear').name('清除全部测量');
-    fMeas
-      .add({ tip: '开模式后点击模型放点：距离 2 点、角度 3 点（第二点为顶点）；毫米/度，示意级' }, 'tip')
-      .name('用法')
-      .disable();
+    const measNote = document.createElement('div');
+    measNote.className = 'gui-note';
+    measNote.textContent = '开模式后点击模型放点：距离 2 点、角度 3 点（第二点为顶点）；毫米/度，示意级';
+    (fMeas as unknown as { $children: HTMLElement }).$children.appendChild(measNote);
 
     // ---------- v5.0 结构搜索框 ----------
     const kindLabel = (k: string) =>
@@ -304,6 +310,44 @@ export class UI {
     this.btnExportPart.addEventListener('click', () => this.events.onExportPart());
 
     this.refreshInfo();
+    this.initHud();
+  }
+
+  /** v6.1：顶栏实时 HUD（FPS / 三角面 / 激活层 / 测量模式） */
+  private hudFrames = 0;
+  private hudLast = performance.now();
+
+  private initHud(): void {
+    const tick = () => {
+      this.hudFrames++;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    setInterval(() => this.refreshHud(), 500);
+    this.refreshHud();
+  }
+
+  private refreshHud(): void {
+    const fpsEl = document.getElementById('hud-fps');
+    const trisEl = document.getElementById('hud-tris');
+    const layersEl = document.getElementById('hud-layers');
+    const measEl = document.getElementById('hud-meas');
+    if (!fpsEl || !trisEl || !layersEl || !measEl) return;
+    const now = performance.now();
+    const dt = now - this.hudLast;
+    if (dt > 0) {
+      fpsEl.textContent = String(Math.round((this.hudFrames * 1000) / dt));
+      this.hudFrames = 0;
+      this.hudLast = now;
+    }
+    const sc = (window as unknown as { __scene?: { renderer?: { info?: { render?: { triangles?: number } } } } })
+      .__scene;
+    const tris = sc?.renderer?.info?.render?.triangles ?? 0;
+    trisEl.textContent = tris > 999999 ? `${(tris / 1000000).toFixed(2)}M` : `${Math.round(tris / 1000)}k`;
+    const flags = Object.values(this.params.layers);
+    layersEl.textContent = `${flags.filter(Boolean).length}/${flags.length}`;
+    measEl.textContent =
+      this.measureProxy.mode === 'off' ? 'OFF' : this.measureProxy.mode === 'distance' ? 'DIST' : 'ANG';
   }
 
   private addNumeric(folder: GUI, key: NumericParamKey): void {
@@ -337,6 +381,7 @@ export class UI {
     this.measureProxy.mode = mode;
     this.measureCtrl.updateDisplay();
     this.events.onMeasureMode(mode);
+    this.refreshHud();
   }
 
   refreshInfo(): void {
