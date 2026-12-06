@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+*.log
+*.png
+*.zip
+verify-downloads/
+public/models/
+public/draco/

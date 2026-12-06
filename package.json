@@ -1,0 +1,1 @@
+{"name":"body-3d-demo","private":true,"version":"3.0.0","type":"module","description":"3D 参数化人体结构演示器（示意模型，非医学诊断）","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview"},"dependencies":{"lil-gui":"^0.19.2","puppeteer-core":"^26.0.0","three":"^0.160.1"},"devDependencies":{"@types/three":"^0.160.0","typescript":"^5.5.4","vite":"^5.4.8"}}
