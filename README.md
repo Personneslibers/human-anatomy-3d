@@ -1,5 +1,9 @@
 # 3D 参数化人体结构演示器
 
+[![Build & Deploy Pages](https://github.com/Personneslibers/human-anatomy-3d/actions/workflows/deploy.yml/badge.svg)](https://github.com/Personneslibers/human-anatomy-3d/actions/workflows/deploy.yml)
+
+**公网作品页：<https://personneslibers.github.io/human-anatomy-3d/>** ｜ 源码仓库：<https://github.com/Personneslibers/human-anatomy-3d>
+
 > **这是示意模型，不是医学诊断模型。** 所有几何比例均为程序化示意，不代表真实解剖学测量。
 
 通过滑块与自然语言指令控制变量，实时观察分层人体（骨架 / 肌肉 / 脂肪 / 皮肤）的可解释变化，支持前后基准对比与截图导出。
@@ -261,7 +265,7 @@ v4.3 的 17 项 + 淋巴层默认关 / 指令淋巴生效 / 淋巴夸张默认�
 
 ### 血流方向粒子（默认关闭）
 
-- 新模块 `src/flowSystems.ts`：对 40 条命名大血管（升/胸/腹主动脉、头臂干、颈总/颈内/颈外、锁骨下、髂总/外、股动脉；肺动脉干/左右肺动脉；上下腔静脉、肺静脉四条、锁骨下/颈内/颈外/髂/股静脉）提取**中心线**：主轴 bin 切片 → 截面网格聚类（分离并行管腔，如主动脉弓的升/降段）→ 相邻 bin 簇连边 → DFS 最长简单路径 → Catmull-Rom 平滑。
+- 新模块 `src/flowSystems.ts`：对 40 条命名大血管（升/胸/腹主动脉、头臂干、颈总/颈内/颈外、锁骨下、髂总/髂外、股动脉；肺动脉干/左右肺动脉；上下腔静脉、肺静脉四条、锁骨下/颈内/颈外/髂/股静脉）提取**中心线**：主轴 bin 切片 → 截面网格聚类（分离并行管腔，如主动脉弓的升/降段）→ 相邻 bin 簇连边 → DFS 最长简单路径 → Catmull-Rom 平滑。
 - 方向判定：动脉粒子**离心脏**、静脉粒子**回心脏**（心脏锚点取肺动脉干中心）；**肺循环例外配色**：肺动脉流静脉血→蓝粒子、肺静脉流动脉血→红粒子（体循环动脉红/静脉蓝）。
 - 开启时血管壁半透明（opacity 0.34、depthWrite off），粒子在管腔内可读；关闭恢复不透明。血管壁材质**独立克隆**（基准对比模型共享原材质，避免半透明写回——同 v4.4 骨材质教训）。
 - 粒子速度 = 真实平均流速 × 0.45 × 「流速（示意×）」滑杆（0.2–3）。真实流速基准（OpenStax Anatomy & Physiology 表 20.2）：主动脉峰值 120 cm/s、平均 40 cm/s；小动脉 15 mm/s；毛细血管 0.4 mm/s；小静脉 5 mm/s；下腔静脉 8 cm/s <https://faculty.ksu.edu.sa/sites/default/files/chapter20_circulatorysystembloodvesselsandcirculation.pdf> 。解释区常驻行注明"粒子为示意比例"。
@@ -376,7 +380,30 @@ v4.8 的 46 项 + 环境反射存在（scene.environment 非空）/ ACES 色调�
 
 v4.9 的 49 项 + 剖切 folder 存在 / 指令剖切生效（`__body.clipActive`）/ 剖切解释行 / 剖切像素差（视口中央 700×700 区域前后帧差）/ 剖切位置毫米合理（横断 45% 时 |距体中心| < 1000mm，防离群包围盒污染）/ 关闭剖切恢复 / 搜索联想有命中 / 搜索命中识别 / 搜索自动开层 / 搜索聚焦相机移动（相机位移米）。截图三张：矢状剖切、横断剖切 45%、搜索聚焦淋巴结。
 
-## v6.0：测量工具 + GitHub Pages 公网发布（当前版本）
+## v6.1：产品级控制台 UI（当前版本）
+
+### 界面质感重做（参考 Complete Anatomy / BioDigital 面板语言）
+
+- **设计令牌**：炭黑玻璃（blur 18px + saturate 150%）＋单色医用青绿 `#3fd6c0`＋发丝边框＋内高光＋分层投影；数字一律等宽 tabular-nums。
+- **顶栏产品化**：品牌 SVG 标记＋版本芯片＋示意徽章；右侧实时 HUD（FPS / 三角面 / 激活层数 / 测量模式），500ms 刷新，FPS 由页内 rAF 计数。
+- **左侧控制台栈**：操作按钮与结构识别/搜索合并为玻璃卡片栈；按钮带状态点与 hover 辉光，主按钮青绿渐变。
+- **lil-gui 换肤（DOM 契约不变）**：分组标题改 chevron 树＋左侧青绿导条；布尔改 ON/OFF 拨动开关；数值滑条改细轨＋发光填充＋mono 读数；下拉改玻璃芯片＋自定义 chevron；功能按钮改 ghost row；只读项（BMI）改虚线芯片；测量用法改内嵌说明卡。
+- **指令 deck**：玻璃圆角容器＋星形图标＋focus 光环；示例 popover 右对齐。
+- **解释卡片**：脉冲状态点标题＋来源琥珀芯片＋青绿列表 marker。
+- **加载品牌页**： radial 渐变炭黑＋品牌标记＋发光进度环。
+- 纸白主题全套变量反色适配；`prefers-reduced-motion` 降级；入场 stagger 动画。
+- **验收契约保持**：verify.cjs 依赖的 `.lil-gui .controller/.name/input/select/.title`、按钮文案、全部 id 均未改动，66 项回归原样通过。
+
+### CI 容错修正
+
+- 移除非法 workflow 键 `administration`（GitHub 判 Invalid workflow file 的根因）。
+- Pages 未开站时 `configure-pages` / `deploy` 容错跳过（`continue-on-error`），构建流水线常绿；仓库所有者在 Settings→Pages 选 Source=GitHub Actions 后，下一次 push 自动真实部署。
+
+### Changelog 追加
+
+- v6.1：产品级控制台 UI（玻璃拟态/开关/滑条/HUD/品牌加载页/纸白适配）、顶栏实时 HUD、CI 非法权限键移除与 Pages 容错部署。
+
+## v6.0：测量工具 + GitHub Pages 公网发布
 
 ### 测量工具（mm / °）
 
