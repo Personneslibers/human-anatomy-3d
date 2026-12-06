@@ -12,21 +12,59 @@
       <!-- 3D 视口 -->
       <div id="viewport"></div>
 
-      <!-- 顶部标题栏 -->
+      <!-- 顶部产品栏 -->
       <header id="topbar">
-        <div class="title-row">
-          <h1>3D 参数化人体结构演示器</h1>
-          <span class="badge">示意模型 · 非医学诊断</span>
+        <div class="brand">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <circle cx="13" cy="5" r="3" fill="#3fd6c0" />
+            <path
+              d="M13 9v8m0-8-5 3m5-3 5 3m-5 5-4 6m4-6 4 6"
+              stroke="#3fd6c0"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div class="title-row">
+            <h1>3D 参数化人体结构演示器</h1>
+            <span class="ver">v6.1</span>
+            <span class="badge">示意模型 · 非医学诊断</span>
+          </div>
         </div>
-        <div id="stats">BMI -- · 脂肪 -- kg</div>
+        <div class="top-right">
+          <div id="stats">BMI -- · 脂肪 -- kg</div>
+          <div id="hud">
+            <span class="hud-chip"><i>FPS</i><b id="hud-fps">--</b></span>
+            <span class="hud-chip"><i>TRIS</i><b id="hud-tris">--</b></span>
+            <span class="hud-chip"><i>LAYERS</i><b id="hud-layers">--</b></span>
+            <span class="hud-chip"><i>MEAS</i><b id="hud-meas">OFF</b></span>
+          </div>
+        </div>
       </header>
 
-      <!-- 操作按钮 -->
-      <div id="actions">
-        <button id="btn-baseline" class="btn primary">保存当前为基准</button>
-        <button id="btn-clear" class="btn" disabled>清除基准</button>
-        <button id="btn-export" class="btn">截图导出</button>
-        <button id="btn-reset" class="btn">重置参数</button>
+      <!-- 左侧控制台栈 -->
+      <div id="left-stack">
+        <!-- 操作按钮 -->
+        <div id="actions">
+          <button id="btn-baseline" class="btn primary">保存当前为基准</button>
+          <button id="btn-clear" class="btn" disabled>清除基准</button>
+          <button id="btn-export" class="btn">截图导出</button>
+          <button id="btn-reset" class="btn">重置参数</button>
+        </div>
+
+        <!-- 点击识别面板（v5.0 内含结构搜索框） -->
+        <aside id="structure">
+          <h2>结构识别 / 搜索</h2>
+          <input id="search-input" type="text" placeholder="中文名直达：肋间淋巴结 / 肱二头肌…" />
+          <div id="search-list"></div>
+          <div id="struct-zh">点击模型任意肌肉或骨骼</div>
+          <div id="struct-en"></div>
+          <div id="struct-kind"></div>
+          <div id="struct-actions" hidden>
+            <button id="btn-isolate" class="btn primary">单独查看</button>
+            <button id="btn-restore" class="btn" hidden>返回全身</button>
+            <button id="btn-export-part" class="btn">导出该结构 GLB</button>
+          </div>
+        </aside>
       </div>
 
       <!-- 变化解释区 -->
@@ -37,28 +75,13 @@
         </ul>
       </aside>
 
-      <!-- 点击识别面板（v5.0 内含结构搜索框） -->
-      <aside id="structure">
-        <h2>结构识别 / 搜索</h2>
-        <input id="search-input" type="text" placeholder="中文名直达：肋间淋巴结 / 肱二头肌…" />
-        <div id="search-list"></div>
-        <div id="struct-zh">点击模型任意肌肉或骨骼</div>
-        <div id="struct-en"></div>
-        <div id="struct-kind"></div>
-        <div id="struct-actions" hidden>
-          <button id="btn-isolate" class="btn primary">单独查看</button>
-          <button id="btn-restore" class="btn" hidden>返回全身</button>
-          <button id="btn-export-part" class="btn">导出该结构 GLB</button>
-        </div>
-      </aside>
-
       <!-- 数据来源署名（CC BY-SA 要求） -->
       <footer id="credits">
         解剖数据：BodyParts3D © DBCLS（CC BY-SA 2.1 JP）· Z-Anatomy（CC BY-SA 4.0）·
         glTF 转换：BodyExplorer / PLNESYMO（含 AnatomyTOOL 下肢神经）· 本演示为教学展示级示意模型，非医学诊断
       </footer>
 
-      <!-- 自然语言指令栏 -->
+      <!-- 自然语言指令 deck -->
       <footer id="cmdbar">
         <details id="cmd-help">
           <summary>指令示例</summary>
@@ -68,9 +91,16 @@
             <li>只看骨架 / 隐藏皮肤 / 显示脂肪 / 关闭标注</li>
             <li>抬手 / 站立 / 腿变长一点 / 手臂加长</li>
             <li>矢状剖切 / 横断剖切 40% / 冠状剖切 反向 / 关闭剖切</li>
+            <li>测量距离 / 测量角度 / 清除测量</li>
           </ul>
         </details>
         <div class="cmd-row">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M8 1.5 9.6 6l4.4 1.6-4.4 1.6L8 13.5 6.4 9.2 2 7.6 6.4 6 8 1.5Z"
+              fill="#3fd6c0"
+            />
+          </svg>
           <input
             id="cmd-input"
             type="text"
@@ -80,8 +110,20 @@
         </div>
       </footer>
 
-      <!-- 加载提示 -->
+      <!-- 加载品牌页 -->
       <div id="loading">
+        <div class="load-brand">
+          <svg width="44" height="44" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <circle cx="13" cy="5" r="3" fill="#3fd6c0" />
+            <path
+              d="M13 9v8m0-8-5 3m5-3 5 3m-5 5-4 6m4-6 4 6"
+              stroke="#3fd6c0"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <strong>HUMAN ANATOMY 3D</strong>
+        </div>
         <div class="spin"></div>
         <p id="loading-text">正在加载真实解剖网格（约 46 MB，首次稍慢）…</p>
       </div>
