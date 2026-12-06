@@ -34,9 +34,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   };
   await send('测量距离');
   await page.mouse.click(800, 380);
-  await sleep(400);
+  await sleep(1200);
   await page.mouse.click(800, 560);
-  await sleep(800);
+  await sleep(1800);
   await page.screenshot({ path: path.join(OUT, 'v61_4_测量HUD.png') });
   await send('清除测量，关闭测量');
 
